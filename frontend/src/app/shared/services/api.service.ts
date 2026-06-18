@@ -16,6 +16,7 @@ export class ApiService {
   vehicleMaintenance(id: number): Observable<MaintenanceRecord[]> { return this.http.get<MaintenanceRecord[]>(`${environment.apiBaseUrl}/vehicles/${id}/maintenance-records/`); }
   createVehicle(data: Partial<Vehicle>): Observable<Vehicle> { return this.http.post<Vehicle>(`${environment.apiBaseUrl}/vehicles/`, data); }
   patchVehicle(id: number, data: Partial<Vehicle>): Observable<Vehicle> { return this.http.patch<Vehicle>(`${environment.apiBaseUrl}/vehicles/${id}/`, data); }
+  approveVehicle(id: number): Observable<Vehicle> { return this.http.patch<Vehicle>(`${environment.apiBaseUrl}/vehicles/${id}/approve/`, {}); }
   listPiles(filters: Record<string, string> = {}): Observable<ChargingPile[]> { return this.http.get<ChargingPile[]>(`${environment.apiBaseUrl}/charging-piles/`, { params: new HttpParams({ fromObject: filters }) }); }
   pileLocations(): Observable<ChargingPile[]> { return this.http.get<ChargingPile[]>(`${environment.apiBaseUrl}/charging-piles/locations/`); }
   patchPileStatus(id: number, status: string): Observable<ChargingPile> { return this.http.patch<ChargingPile>(`${environment.apiBaseUrl}/charging-piles/${id}/status/`, { status }); }

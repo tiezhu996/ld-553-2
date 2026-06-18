@@ -1,13 +1,45 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from apps.common.constants.enums import VehicleStatus
 from apps.common.exceptions import BusinessException
 from apps.vehicles.models import Vehicle
 
+INSURANCE_WARNING_DAYS = 30
+
 
 class VehicleService:
+    @staticmethod
+    def check_insurance_validity(vehicle: Vehicle) -> dict:
+        today = timezone.now().date()
+        warning_date = today + timedelta(days=INSURANCE_WARNING_DAYS)
+        expiry = vehicle.insurance_expiry
+
+        if expiry < today:
+            return {
+                "valid": False,
+                "status": "expired",
+                "message": f"保险已过期（到期日期：{expiry}），请先续保后再审核",
+            }
+        if expiry <= warning_date:
+            days_left = (expiry - today).days
+            return {
+                "valid": False,
+                "status": "warning",
+                "message": f"保险即将在 {days_left} 天后过期（到期日期：{expiry}），请先续保后再审核",
+            }
+        return {"valid": True, "status": "valid", "message": ""}
+
     @staticmethod
     def approve(vehicle: Vehicle) -> Vehicle:
         if vehicle.status != VehicleStatus.PENDING:
             raise BusinessException("只有待审核车辆可以审核")
+
+        insurance_check = VehicleService.check_insurance_validity(vehicle)
+        if not insurance_check["valid"]:
+            raise BusinessException(insurance_check["message"])
+
         vehicle.status = VehicleStatus.OPERATING
         vehicle.save(update_fields=["status", "updated_at"])
         return vehicle
